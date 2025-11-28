@@ -165,6 +165,7 @@
     "ThreadedLevelLightEngine_scarpetMixin",
     "ThrowableProjectileMixin",
     "TicketStorage_scarpetMixin",
+    "TickRateManager_fakePlayersMixin",
     "TntBlock_noUpdateMixin",
     "UseOnContext_cactusMixin",
     "Villager_aiMixin",
