@@ -20,6 +20,7 @@
     "BlockItem_scarpetEventMixin",
     "BlockPredicate_scarpetMixin",
     "BoundTickingBlockEntity_profilerMixin",
+    "Brain_scarpetMixin",
     "BuddingAmethystBlock_movableAmethystMixin",
     "ChainBlock_customStickyMixin",
     "ChestBlock_customStickyMixin",
