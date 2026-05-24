@@ -1,6 +1,7 @@
 package carpet.mixins;
 
 import carpet.fakes.ServerPlayerInteractionManagerInterface;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,15 +41,15 @@ public class ServerPlayerGameMode_scarpetEventsMixin implements ServerPlayerInte
 
     @Shadow public ServerLevel level;
 
-    @Inject(method = "destroyBlock", locals = LocalCapture.CAPTURE_FAILHARD, cancellable = true, at = @At(
+    @Inject(method = "destroyBlock", cancellable = true, at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayerGameMode;removeBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZLnet/minecraft/world/item/ItemStack;)Z",
             shift = At.Shift.BEFORE
     ))
-    private void onBlockBroken(BlockPos blockPos, CallbackInfoReturnable<Boolean> cir, BlockState blockState, BlockEvent.BreakEvent event, BlockEntity blockentity, Block block, BlockState blockstate)
+    private void onBlockBroken(BlockPos pos, CallbackInfoReturnable<Boolean> cir, @Local(name = "state") BlockState blockState)
     {
-        if(PLAYER_BREAK_BLOCK.onBlockBroken(player, blockPos, blockState)) {
-            this.level.sendBlockUpdated(blockPos, blockState, blockState, 3);
+        if(PLAYER_BREAK_BLOCK.onBlockBroken(player, pos, blockState)) {
+            this.level.sendBlockUpdated(pos, blockState, blockState, 3);
             cir.setReturnValue(false);
             cir.cancel();
         }
