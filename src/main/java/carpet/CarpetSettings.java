@@ -12,7 +12,7 @@ import carpet.utils.Messenger;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.dedicated.DedicatedServer;
@@ -909,7 +909,7 @@ public class CarpetSettings
         public String validate(CommandSourceStack source, CarpetRule<String> currentRule, String newValue, String string) {
             if (source == null) return newValue; // closing or sync
             var blockRegistry = BuiltInRegistries.BLOCK;
-            var loc = ResourceLocation.tryParse(newValue);
+            var loc = Identifier.tryParse(newValue);
             Optional<Block> ignoredBlock = blockRegistry.getOptional(loc);
             if (!ignoredBlock.isPresent()) {
                 Messenger.m(source, "r Unknown block '" + newValue + "'.");
