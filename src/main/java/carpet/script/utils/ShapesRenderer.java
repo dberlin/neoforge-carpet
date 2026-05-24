@@ -20,6 +20,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.function.BiFunction;
 
 import net.minecraft.client.Camera;
@@ -30,12 +31,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.LevelRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -207,6 +209,12 @@ public class ShapesRenderer
         }
         token.run();
     }
+    private static int shuffleColor(int argb) {
+                int a = 0xff000000 & argb;
+                argb = (new Random(argb)).nextInt();
+                argb = (a) | (0x00ffffff & argb);
+                return argb;
+            }
 
     public void addShape(CompoundTag tag)
     {
@@ -412,7 +420,7 @@ public class ShapesRenderer
                     float blue = (color & 0xFF) / 255.0F;
                     RenderType type;
                     if (blockState.getBlock() instanceof LeavesBlock && !Minecraft.useFancyGraphics()) {
-                        type = RenderType.solid();
+                        type = RenderTypes.solid();
                     } else {
                         type = ItemBlockRenderTypes.getRenderType(blockState);
                     }
@@ -654,14 +662,14 @@ public class ShapesRenderer
                 Mode.LINES, Mode.LINE_STRIP, Mode.DEBUG_LINES, Mode.DEBUG_LINE_STRIP, Mode.TRIANGLES, Mode.TRIANGLE_STRIP, Mode.TRIANGLE_FAN, Mode.QUADS};
 
         private static final RenderType [] renderTypes = new RenderType[] {
-                RenderType.debugLineStrip(1),
-                RenderType.debugLineStrip(1),
-                RenderType.debugLineStrip(1),
-                RenderType.debugLineStrip(1),
-                RenderType.debugTriangleFan(), // TODO wrong
-                RenderType.debugTriangleFan(), // TODO wrong
-                RenderType.debugTriangleFan(),
-                RenderType.debugQuads()
+                RenderTypes.debugLineStrip(1),
+                RenderTypes.debugLineStrip(1),
+                RenderTypes.debugLineStrip(1),
+                RenderTypes.debugLineStrip(1),
+                RenderTypes.debugTriangleFan(), // TODO wrong
+                RenderTypes.debugTriangleFan(), // TODO wrong
+                RenderTypes.debugTriangleFan(),
+                RenderTypes.debugQuads()
         };
 
         public RenderedPolyface(Minecraft client, ShapeDispatcher.ExpiringShape shape)
@@ -829,7 +837,7 @@ public class ShapesRenderer
 
                     drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
                 }
-                //drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                //drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }
         }
     }
@@ -918,7 +926,7 @@ public class ShapesRenderer
         BufferBuilder builder = tesselator.begin(Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
         builder.addVertex(x1, y1, z1).setColor(red1, grn1, blu1, alpha);
         builder.addVertex(x2, y2, z2).setColor(red1, grn1, blu1, alpha);
-        drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+        drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
     }
 
     public static void drawBoxWireGLLines(
@@ -1017,7 +1025,7 @@ public class ShapesRenderer
             builder.addVertex(x2, y1, z2).setColor(red1, grn1, blu1, alpha);
             builder.addVertex(x2, y1, z1).setColor(red1, grn1, blu1, alpha);
         }
-        drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+        drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
     }
 
     public static void drawBoxFaces(
@@ -1078,7 +1086,7 @@ public class ShapesRenderer
                 builder.addVertex(x1, y2, z2).setColor(red1, grn1, blu1, alpha);
             }
         }
-        drawWithShader(builder.buildOrThrow(), RenderType.debugQuads());
+        drawWithShader(builder.buildOrThrow(), RenderTypes.debugQuads());
     }
 
     public static void drawCylinderWireframe(Tesselator tesselator,
@@ -1111,7 +1119,7 @@ public class ShapesRenderer
                     float z = r * Mth.sin(theta);
                     builder.addVertex(x + cx, y + cy, z + cz).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }
 
             if (!isFlat)
@@ -1129,7 +1137,7 @@ public class ShapesRenderer
                     builder.addVertex(cx + x, cy + h, cz - z).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx - x, cy + h, cz + z).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx - x, cy + 0, cz + z).setColor(red, grn, blu, alpha);
-                    drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                    drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
                 }
             }
             /* else
@@ -1143,7 +1151,7 @@ public class ShapesRenderer
                     builder.addVertex(cx - x, cy, cz + z).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx + x, cy, cz - z).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }*/
 
         }
@@ -1161,7 +1169,7 @@ public class ShapesRenderer
                     float y = r * Mth.sin(theta);
                     builder.addVertex(x + cx, y + cy, z + cz).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }
 
             if (!isFlat)
@@ -1178,7 +1186,7 @@ public class ShapesRenderer
                     builder.addVertex(cx + 0, cy + y, cz - z).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx + h, cy + y, cz - z).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx + h, cy - y, cz + z).setColor(red, grn, blu, alpha);
-                    drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                    drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
                 }
             }
             /*else
@@ -1192,7 +1200,7 @@ public class ShapesRenderer
                     builder.addVertex(cx, cy + y, cz + z).setColor(red, grn, blu, alpha);
                     //builder.addVertex(cx, cy + y, cz - z).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }*/
         }
         else if (axis == Direction.Axis.Z)
@@ -1209,7 +1217,7 @@ public class ShapesRenderer
                     float x = r * Mth.sin(theta);
                     builder.addVertex(x + cx, y + cy, z + cz).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }
             if (!isFlat)
             {
@@ -1225,7 +1233,7 @@ public class ShapesRenderer
                     builder.addVertex(cx - x, cy + y, cz + 0).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx - x, cy + y, cz + h).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx + x, cy - y, cz + h).setColor(red, grn, blu, alpha);
-                    drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                    drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
                 }
             }
             /*else
@@ -1239,7 +1247,7 @@ public class ShapesRenderer
                     builder.addVertex(cx + x, cy - y, cz).setColor(red, grn, blu, alpha);
                     builder.addVertex(cx - x, cy + y, cz).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+                drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
             }*/
         }
     }
@@ -1265,7 +1273,7 @@ public class ShapesRenderer
                 float z = r * Mth.sin(theta);
                 builder.addVertex(x + cx, cy, z + cz).setColor(red, grn, blu, alpha);
             }
-            drawWithShader(builder.buildOrThrow(), RenderType.debugTriangleFan());
+            drawWithShader(builder.buildOrThrow(), RenderTypes.debugTriangleFan());
             if (!isFlat)
             {
                 BufferBuilder builderr = tesselator.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
@@ -1277,7 +1285,7 @@ public class ShapesRenderer
                     float z = r * Mth.sin(theta);
                     builderr.addVertex(x + cx, cy + h, z + cz).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builderr.buildOrThrow(), RenderType.debugTriangleFan());
+                drawWithShader(builderr.buildOrThrow(), RenderTypes.debugTriangleFan());
 
                 BufferBuilder builderrr = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);  // quad strip to quads
                 float xp = r * 1;
@@ -1294,7 +1302,7 @@ public class ShapesRenderer
                     xp = x;
                     zp = z;
                 }
-                drawWithShader(builderrr.buildOrThrow(), RenderType.debugQuads());
+                drawWithShader(builderrr.buildOrThrow(), RenderTypes.debugQuads());
             }
 
         }
@@ -1309,7 +1317,7 @@ public class ShapesRenderer
                 float z = r * Mth.sin(theta);
                 builder.addVertex(cx, cy + y, z + cz).setColor(red, grn, blu, alpha);
             }
-            drawWithShader(builder.buildOrThrow(), RenderType.debugTriangleFan());
+            drawWithShader(builder.buildOrThrow(), RenderTypes.debugTriangleFan());
             if (!isFlat)
             {
                 BufferBuilder builderr = tesselator.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
@@ -1321,7 +1329,7 @@ public class ShapesRenderer
                     float z = r * Mth.sin(theta);
                     builderr.addVertex(cx + h, cy + y, cz + z).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builderr.buildOrThrow(), RenderType.debugTriangleFan());
+                drawWithShader(builderr.buildOrThrow(), RenderTypes.debugTriangleFan());
 
                 BufferBuilder builderrr = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);  // quad strip to quads
                 float yp = r * 1;
@@ -1338,7 +1346,7 @@ public class ShapesRenderer
                     yp = y;
                     zp = z;
                 }
-                drawWithShader(builderrr.buildOrThrow(), RenderType.debugQuads());
+                drawWithShader(builderrr.buildOrThrow(), RenderTypes.debugQuads());
             }
         }
         else if (axis == Direction.Axis.Z)
@@ -1352,7 +1360,7 @@ public class ShapesRenderer
                 float y = r * Mth.sin(theta);
                 builder.addVertex(x + cx, cy + y, cz).setColor(red, grn, blu, alpha);
             }
-            drawWithShader(builder.buildOrThrow(), RenderType.debugTriangleFan());
+            drawWithShader(builder.buildOrThrow(), RenderTypes.debugTriangleFan());
             if (!isFlat)
             {
                 BufferBuilder builderr = tesselator.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
@@ -1364,7 +1372,7 @@ public class ShapesRenderer
                     float y = r * Mth.sin(theta);
                     builderr.addVertex(x + cx, cy + y, cz + h).setColor(red, grn, blu, alpha);
                 }
-                drawWithShader(builderr.buildOrThrow(), RenderType.debugTriangleFan());
+                drawWithShader(builderr.buildOrThrow(), RenderTypes.debugTriangleFan());
 
                 BufferBuilder builderrr = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);  // quad strip to quads
                 float xp = r;
@@ -1381,7 +1389,7 @@ public class ShapesRenderer
                     xp = x;
                     yp = y;
                 }
-                drawWithShader(builderrr.buildOrThrow(), RenderType.debugQuads());
+                drawWithShader(builderrr.buildOrThrow(), RenderTypes.debugQuads());
             }
         }
     }
@@ -1406,7 +1414,7 @@ public class ShapesRenderer
                 float y = r * Mth.cos(phi);
                 builder.addVertex(x + cx, y + cy, z + cz).setColor(red, grn, blu, alpha);
             }
-            drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+            drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
         }
         for (int j = 0; j <= num_steps180; j++)
         {
@@ -1421,7 +1429,7 @@ public class ShapesRenderer
                 float y = r * Mth.cos(phi);
                 builder.addVertex(x + cx, y + cy, z + cz).setColor(red, grn, blu, alpha);
             }
-            drawWithShader(builder.buildOrThrow(), RenderType.debugLineStrip(1));
+            drawWithShader(builder.buildOrThrow(), RenderTypes.debugLineStrip(1));
         }
 
     }
@@ -1463,7 +1471,7 @@ public class ShapesRenderer
                 zbp = zp;
                 yp = y;
             }
-            drawWithShader(builder.buildOrThrow(), RenderType.debugQuads());
+            drawWithShader(builder.buildOrThrow(), RenderTypes.debugQuads());
         }
     }
 }
