@@ -1,6 +1,7 @@
 package carpet.mixins;
 
 import carpet.utils.SpawnOverrides;
+import com.llamalad7.mixinextras.sugar.Local;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.Holder;
 import net.minecraft.util.random.WeightedList;
@@ -25,14 +26,14 @@ import java.util.Map;
 public abstract class ChunkGenerator_customMobSpawnsMixin
 {
     @Inject(
-            method = "getMobsAt", locals = LocalCapture.CAPTURE_FAILHARD,
+            method = "getMobsAt",
             at = @At(
                     value = "INVOKE",
-                   target = "Ljava/util/Map$Entry;getKey()Ljava/lang/Object;"
+                    target = "Ljava/util/Map$Entry;getKey()Ljava/lang/Object;"
             ), cancellable = true)
     private void checkCMSpawns(Holder<Biome> holder, StructureManager structureFeatureManager, MobCategory mobCategory, BlockPos blockPos,
                                CallbackInfoReturnable<WeightedList<MobSpawnSettings.SpawnerData>> cir,
-                               Map<Structure, LongSet> map, Iterator<?> var6, Map.Entry<Structure, LongSet> entry)
+                               @Local(name = "entry") Map.Entry<Structure, LongSet> entry)
     {
         WeightedList<MobSpawnSettings.SpawnerData> res = SpawnOverrides.test(structureFeatureManager, entry.getValue(), mobCategory, entry.getKey(), blockPos);
         if (res != null)
